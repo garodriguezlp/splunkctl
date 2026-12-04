@@ -294,6 +294,25 @@ When you are done, stop Splunk cleanly:
 ./jbang splunkctl destroy  # wipes everything for a fresh start
 ```
 
+## Troubleshooting
+
+Splunk indexes its own diagnostic logs in `_internal`. If files are missing from `index=main`, search Splunk Web for ingestion warnings and errors:
+
+```spl
+index=_internal sourcetype=splunkd (log_level=ERROR OR log_level=WARN)
+```
+
+To investigate file-monitoring and CRC conflicts specifically:
+
+```spl
+index=_internal sourcetype=splunkd (component=TailReader OR component=TailingProcessor)
+("crcSalt" OR "initcrc" OR "seekptr checksum" OR "crc conflict")
+```
+
+Independent files with identical initial content (e.g. Maven build logs) may be mistaken for the same file. The bundled monitor uses `crcSalt = <SOURCE>` to include the file path in its fingerprint. Renaming monitored files or changing this setting on an existing installation may cause duplicate ingestion.
+
+To apply updated bundled defaults, stop and start `splunkctl`, accepting the prompt to overwrite the compose working directory files. Use a sufficiently wide search time range when investigating older logs.
+
 ## License
 
 MIT
