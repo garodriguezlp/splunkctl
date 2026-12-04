@@ -58,6 +58,7 @@ splunk:
             index: main
             sourcetype: prefixed_raw
             followTail: "0"
+            crcSalt: "<SOURCE>"
 
     - key: transforms
       value:
